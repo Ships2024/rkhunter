@@ -402,3 +402,5 @@ This project is licensed under the GNU General Public License v2.0 - see the LIC
 ---
 
 **Disclaimer**: This tool is for legitimate security monitoring purposes only. Users are responsible for complying with applicable laws and regulations.
+
+[⬆️ **RETURN**](https://github.com/owlrs/rkhunter#top) 
