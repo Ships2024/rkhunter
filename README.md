@@ -1,16 +1,15 @@
 # Rootkit Hunter (rkhunter)
 
-[![License](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Unix-lightgrey.svg)](#)
-[![Shell Script](https://img.shields.io/badge/Language-Shell%20Script-green.svg)](#)
+[![License](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://claude.ai/chat/LICENSE) [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Unix-lightgrey.svg)](https://claude.ai/chat/ac7ea528-a4b0-4056-9332-0a7ea034d85c#) [![Shell Script](https://img.shields.io/badge/Language-Shell%20Script-green.svg)](https://claude.ai/chat/ac7ea528-a4b0-4056-9332-0a7ea034d85c#)
 
 **Rootkit Hunter** is a Unix-based security monitoring and analyzing tool for POSIX compliant systems. It scans for rootkits, backdoors, and possible local exploits by performing various checks on the local system.
 
 ## 🔍 What is rkhunter?
 
 rkhunter is a comprehensive security scanner that helps detect:
+
 - **Rootkits** - Hidden malicious software that maintains persistent access
-- **Backdoors** - Unauthorized access points into the system  
+- **Backdoors** - Unauthorized access points into the system
 - **Local exploits** - Security vulnerabilities that can be exploited locally
 - **Suspicious files** - Files with unusual permissions or characteristics
 - **Modified system binaries** - System files that have been tampered with
@@ -36,15 +35,19 @@ rkhunter is a comprehensive security scanner that helps detect:
 
 ## 🚀 Installation
 
+> **⚠️ Important**: For optimal security, install rkhunter immediately after a clean operating system installation. This ensures accurate baseline file properties and reduces false positives.
+
 ### From Package Manager
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt update
 sudo apt install rkhunter
 ```
 
 **CentOS/RHEL/Fedora:**
+
 ```bash
 sudo yum install rkhunter
 # or
@@ -52,47 +55,139 @@ sudo dnf install rkhunter
 ```
 
 **Arch Linux:**
+
 ```bash
 sudo pacman -S rkhunter
 ```
 
-### From Source
+### From Source (Recommended)
+
+> **📋 Prerequisites**: Ensure you have a clean OS installation and root access. Optional tools like `skdet` and `unhide` can be installed for additional functionality.
 
 1. **Download the latest release:**
+    
+    ```bash
+    cd /tmp
+    wget https://downloads.sourceforge.net/project/rkhunter/rkhunter/1.4.6/rkhunter-1.4.6.tar.gz
+    tar -xzf rkhunter-1.4.6.tar.gz
+    cd rkhunter-1.4.6
+    ```
+    
+2. **Preview installation layout:**
+    
+    ```bash
+    sudo ./installer.sh --show --layout default
+    ```
+    
+3. **Install with default layout:**
+    
+    ```bash
+    sudo ./installer.sh --layout default --install
+    ```
+    
+
+#### Installation Layouts
+
+**Default Layout** (`--layout default`):
+
+- Install into: `/usr/local`
+- Application: `/usr/local/bin`
+- Configuration file: `/etc`
+- Documents: `/usr/local/share/doc/rkhunter-1.4.6`
+- Man page: `/usr/local/share/man/man8`
+- Scripts: `/usr/local/lib64/rkhunter/scripts`
+- Databases: `/var/lib/rkhunter/db`
+- Temporary files: `/var/lib/rkhunter/tmp`
+
+**Custom Layout** (example):
+
 ```bash
-wget https://downloads.sourceforge.net/project/rkhunter/rkhunter/1.4.6/rkhunter-1.4.6.tar.gz
-tar -xzf rkhunter-1.4.6.tar.gz
-cd rkhunter-1.4.6
-
-or just clone this repo:
-
-git clone https://github.com/owlrs/rkhunter.git
-cd rkhunter
+sudo ./installer.sh --layout custom /opt --install
 ```
 
-3. **Install:**
-   ```bash
-   sudo ./installer.sh --install
-   ```
+This installs everything under `/opt` with the same directory structure.
+
+#### Post-Installation Setup
+
+1. **Add to PATH** (if using custom layout):
+    
+    ```bash
+    export PATH="/opt/bin:$PATH"
+    echo 'export PATH="/opt/bin:$PATH"' >> ~/.bashrc
+    ```
+    
+2. **Create symlink for man page** (optional):
+    
+    ```bash
+    sudo ln -s /opt/share/man/man8/rkhunter.8 /usr/share/man/man8/
+    ```
+    
+
+### Optional Security Tools
+
+For enhanced functionality, install these optional tools:
+
+**skdet** - Detects suspicious kernel modules:
+- Visit [Rootkit Hunter / Wiki / skdet](https://sourceforge.net/p/rkhunter/wiki/skdet/)
+
+**unhide** - Finds hidden processes and ports:
+
+```bash
+# Ubuntu/Debian
+sudo apt install unhide
+
+# Arch Linux
+sudo pacman -S unhide
+
+# CentOS/RHEL
+sudo yum install unhide
+```
+
+### Installation Verification
+
+```bash
+# Check installation
+rkhunter --version
+
+# Verify configuration
+sudo rkhunter --config-check
+
+# View help
+./installer.sh --help
+```
 
 ## 🔧 Configuration
 
 ### Initial Setup
 
+> **🔑 Critical**: Run these commands immediately after installation on a clean system to establish a trusted baseline.
+
 1. **Update the database:**
-   ```bash
-   sudo rkhunter --update
-   ```
-
-2. **Update file properties:**
-   ```bash
-   sudo rkhunter --propupd
-   ```
-
+    
+    ```bash
+    sudo rkhunter --update
+    ```
+    
+2. **Create baseline file properties** (clean system only):
+    
+    ```bash
+    sudo rkhunter --propupd
+    ```
+    
+    > **⚠️ Warning**: Only run `--propupd` on a known clean system. This command creates the baseline for file integrity checks.
+    
 3. **Check configuration:**
-   ```bash
-   sudo rkhunter --config-check
-   ```
+    
+    ```bash
+    sudo rkhunter --config-check
+    ```
+    
+4. **Perform initial scan:**
+    
+    ```bash
+    sudo rkhunter --check --sk
+    ```
+    
 
 ### Configuration File
 
@@ -119,16 +214,19 @@ PKGMGR=RPM  # or DPKG, BSD
 ### Basic Scanning
 
 **Perform a complete check:**
+
 ```bash
 sudo rkhunter --check
 ```
 
 **Skip keypress prompts:**
+
 ```bash
 sudo rkhunter --check --sk
 ```
 
 **Generate report only:**
+
 ```bash
 sudo rkhunter --check --report-warnings-only
 ```
@@ -136,16 +234,19 @@ sudo rkhunter --check --report-warnings-only
 ### Advanced Options
 
 **Check specific tests:**
+
 ```bash
 sudo rkhunter --check --enable file_properties,rootkits
 ```
 
 **Disable specific tests:**
+
 ```bash
 sudo rkhunter --check --disable network,ports
 ```
 
 **Update and check:**
+
 ```bash
 sudo rkhunter --update --check
 ```
@@ -153,16 +254,19 @@ sudo rkhunter --update --check
 ### Maintenance Commands
 
 **Update rkhunter database:**
+
 ```bash
 sudo rkhunter --update
 ```
 
 **Update file properties database:**
+
 ```bash
 sudo rkhunter --propupd
 ```
 
 **View version information:**
+
 ```bash
 rkhunter --version
 ```
@@ -178,11 +282,13 @@ rkhunter --version
 ### Common Warnings
 
 **False Positives:**
+
 - Modified system binaries (due to updates)
 - Custom kernel modules
 - Development tools
 
 **Actions to Take:**
+
 1. Review the log file carefully
 2. Investigate suspicious findings
 3. Update file properties after legitimate system changes
@@ -193,11 +299,13 @@ rkhunter --version
 ### Cron Job Setup
 
 Create a daily scan:
+
 ```bash
 sudo crontab -e
 ```
 
 Add the following line:
+
 ```bash
 0 3 * * * /usr/bin/rkhunter --check --cronjob --report-warnings-only
 ```
@@ -205,6 +313,7 @@ Add the following line:
 ### Systemd Timer
 
 Create a systemd service and timer for regular scans:
+
 ```ini
 # /etc/systemd/system/rkhunter.service
 [Unit]
@@ -229,15 +338,18 @@ ExecStart=/usr/bin/rkhunter --check --cronjob --report-warnings-only
 ### Common Issues
 
 **Permission Denied:**
+
 - Run with sudo/root privileges
 - Check file permissions on rkhunter directories
 
 **Database Update Failures:**
+
 - Check internet connectivity
 - Verify proxy settings if applicable
 - Try alternative mirrors
 
 **False Positives:**
+
 - Update file properties after system updates
 - Whitelist known good files in configuration
 - Review and adjust scan parameters
@@ -246,7 +358,7 @@ ExecStart=/usr/bin/rkhunter --check --cronjob --report-warnings-only
 
 - **Manual Page**: `man rkhunter`
 - **Configuration**: `man rkhunter.conf`
-- **Online Documentation**: [Sourceforge](https://rkhunter.sourceforge.net/)
+- **Online Documentation**: [rkhunter.sourceforge.net](https://rkhunter.sourceforge.net/)
 - **FAQ**: Available on the project website
 - **Mailing Lists**: rkhunter-users for support
 
@@ -270,14 +382,23 @@ This project is licensed under the GNU General Public License v2.0 - see the LIC
 - Regular maintenance and updates are essential for effective operation
 - Always investigate warnings rather than ignoring them
 
+## 🔗 Official Resources
+
+- **Official Website**: [rkhunter.sourceforge.net](https://rkhunter.sourceforge.net/)
+- **SourceForge Project**: [sourceforge.net/projects/rkhunter](https://sourceforge.net/projects/rkhunter/)
+- **Installation Guide**: [SourceForge Install Wiki](https://sourceforge.net/p/rkhunter/wiki/install/)
+- **Additional Tools**:
+    - [skdet](https://sourceforge.net/p/rkhunter/wiki/skdet/) - Kernel module detector
+    - [unhide](https://sourceforge.net/p/rkhunter/wiki/unhide/) - Hidden process/port detector
+
 ## 🔗 Related Projects
 
-- **[chkrootkit](https://www.chkrootkit.org/)** - Alternative rootkit detection tool
-- **[AIDE](https://github.com/aide/aide)** - Advanced Intrusion Detection Environment
-- **[Tripwire](https://github.com/Tripwire/tripwire-open-source)** - File integrity monitoring
-- **[OSSEC](https://github.com/ossec/ossec-hids)** - Host-based intrusion detection system
-- **[Lynis](https://cisofy.com/lynis/)** - Security and system auditing tool to harden Unix/Linux systems
+- **[chkrootkit](https://www.chkrootkit.org/)** - Alternative rootkit detection tool
+- **[AIDE](https://github.com/aide/aide)** - Advanced Intrusion Detection Environment
+- **[Tripwire](https://github.com/Tripwire/tripwire-open-source)** - File integrity monitoring
+- **[OSSEC](https://github.com/ossec/ossec-hids)** - Host-based intrusion detection system
+- **[Lynis](https://cisofy.com/lynis/)** - Security and system auditing tool to harden Unix/Linux systems
 
 ---
 
-**Disclaimer**: This tool is for legitimate security monitoring purposes only. Users are responsible for complying with applicable laws and regulations. More info check the [Official]([The Rootkit Hunter project](https://rkhunter.sourceforge.net/)) site
+**Disclaimer**: This tool is for legitimate security monitoring purposes only. Users are responsible for complying with applicable laws and regulations.
